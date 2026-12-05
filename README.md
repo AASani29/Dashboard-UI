@@ -26,5 +26,11 @@ Copy the `dist` folder to the desk PC and open `index.html` in Chrome (full scre
 ## Customise
 
 - Dashboards (names, subtitles, icons, links): `src/config/dashboards.ts` – set `url` to link a real dashboard.
-- Colours: the variables at the top of `src/styles.css`.
+- Demo figures (tile numbers and sparklines): `src/data/demo.ts`.
+- Colours (light and dark mode): the variables at the top of `src/styles.css`.
 - Animation timings: `src/motion.ts`.
+
+## Credits
+
+- Layout and card style inspired by the open-source Mosaic Lite dashboard design by Cruip (no template code is included).
+- Font: Inter, SIL Open Font License (`src/assets/fonts/Inter-OFL-LICENSE.txt`).

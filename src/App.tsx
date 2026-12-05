@@ -1,16 +1,26 @@
-import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ControlBar } from './components/ControlBar';
 import { PenLayer } from './components/PenLayer';
+import { Sidebar } from './components/Sidebar';
+import { Topbar } from './components/Topbar';
 import { getDashboard, type DashboardId } from './config/dashboards';
-import { DUR, PAGE_MS } from './motion';
+import { DUR } from './motion';
 import { Home } from './pages/Home';
 import { PageLayer } from './pages/PageLayer';
 import { Placeholder } from './pages/Placeholder';
 
+/** A dashboard page on screen. Closing pages stay until their shrink animation ends. */
+type Page = { key: number; id: DashboardId; closing: boolean };
+
 export default function App() {
-  const [active, setActive] = useState<DashboardId | null>(null);
+  const [pages, setPages] = useState<Page[]>([]);
+  const pageSeq = useRef(0);
+  /** The dashboard currently open (null = launcher). */
+  const active = pages.find((p) => !p.closing)?.id ?? null;
+  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
+  const [collapsed, setCollapsed] = useState(false);
   const [onWall, setOnWall] = useState<DashboardId | null>(null);
   const [zoom, setZoom] = useState(1);
   const [penOn, setPenOn] = useState(false);
@@ -19,18 +29,19 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [homeKey, setHomeKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
-  /** true while a tile is expanding or shrinking, to ignore double taps */
-  const [busy, setBusy] = useState(false);
+  /** Latest active page, readable from delayed tap handlers without going stale. */
+  const activeRef = useRef<DashboardId | null>(null);
+  activeRef.current = active;
   const toastTimer = useRef<number>();
 
   useEffect(() => {
     document.documentElement.style.setProperty('--zoom', String(zoom));
   }, [zoom]);
 
-  const lockFor = (ms: number) => {
-    setBusy(true);
-    window.setTimeout(() => setBusy(false), ms);
-  };
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  }, [dark]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -38,21 +49,31 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), 1800);
   };
 
+  // No tap is ever ignored: if an animation is still running, the new tap
+  // simply takes over (a closing page keeps shrinking; a new one grows on top).
   const open = (id: DashboardId) => {
-    if (busy || active) return;
-    lockFor(PAGE_MS + 100);
+    if (id === activeRef.current) return;
+    activeRef.current = id;
     setPenClear((n) => n + 1); // drawings belong to the screen they were made on
     setRefreshKey(0);
-    setActive(id);
     setOnWall(id);
+    setPages((ps) => {
+      const current = ps.find((p) => !p.closing);
+      // already on a page (e.g. via the sidebar): swap the content in place
+      if (current) return ps.map((p) => (p === current ? { ...p, id } : p));
+      // from the launcher: a new page grows out of the tile
+      return [...ps, { key: ++pageSeq.current, id, closing: false }];
+    });
   };
 
   const goHome = () => {
-    if (!active || busy) return;
-    lockFor(PAGE_MS + 100);
+    if (!activeRef.current) return;
+    activeRef.current = null;
     setPenClear((n) => n + 1);
-    setActive(null);
+    setPages((ps) => ps.map((p) => (p.closing ? p : { ...p, closing: true })));
   };
+
+  const removePage = (key: number) => setPages((ps) => ps.filter((p) => p.key !== key));
 
   const refresh = () => {
     if (active) setRefreshKey((k) => k + 1);
@@ -66,48 +87,60 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app">
-        <main className="stage">
-          <LayoutGroup>
-            <Home
-              key={homeKey}
+        <div className="shell">
+          <Sidebar
+            active={active}
+            onWall={onWall}
+            collapsed={collapsed}
+            onToggle={() => setCollapsed((c) => !c)}
+            onHome={goHome}
+            onOpen={open}
+          />
+          <div className="main-col">
+            <Topbar
+              pageName={d ? d.name : null}
               wallLabel={wallLabel}
               wallOff={blankOn || !onWall}
-              onOpen={open}
-              locked={busy || !!active}
+              dark={dark}
+              onToggleDark={() => setDark((v) => !v)}
             />
-            <AnimatePresence>
-              {d && (
-                <PageLayer
-                  key={d.id}
-                  d={d}
-                  wallLabel={wallLabel}
-                  wallOff={blankOn}
-                  onBack={goHome}
-                  refreshKey={refreshKey}
-                >
-                  <Placeholder d={d} />
-                </PageLayer>
-              )}
-            </AnimatePresence>
-          </LayoutGroup>
+            <main className="stage">
+              <Home key={homeKey} onOpen={open} />
+              {pages.map((p) => {
+                const pd = getDashboard(p.id);
+                return (
+                  <PageLayer
+                    key={p.key}
+                    d={pd}
+                    closing={p.closing}
+                    onClosed={() => removePage(p.key)}
+                    onBack={goHome}
+                    refreshKey={refreshKey}
+                  >
+                    <Placeholder d={pd} />
+                  </PageLayer>
+                );
+              })}
+
+              <AnimatePresence>
+                {toast && (
+                  <motion.div
+                    key="toast"
+                    className="toast"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: DUR.fast }}
+                  >
+                    <CheckCircle2 /> {toast}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </main>
+          </div>
 
           <PenLayer active={penOn} clearToken={penClear} />
-
-          <AnimatePresence>
-            {toast && (
-              <motion.div
-                key="toast"
-                className="toast"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: DUR.fast }}
-              >
-                <CheckCircle2 /> {toast}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </main>
+        </div>
 
         <ControlBar
           isHome={!active}

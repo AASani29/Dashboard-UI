@@ -36,9 +36,8 @@ export interface DashboardConfig {
   url: string;
   /** true = built-in demo page (only FP DHIS-2 for now). */
   demo?: boolean;
+  /** Icon in the sidebar and on the page. */
   icon: LucideIcon;
-  /** Accent colour of the tile icon (a CSS colour). */
-  accent: string;
 }
 
 export const DASHBOARDS: DashboardConfig[] = [
@@ -49,7 +48,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     url: '',
     demo: true,
     icon: BarChart3,
-    accent: 'var(--accent-1)',
   },
   {
     id: 'hris',
@@ -57,7 +55,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'Human Resource Information System',
     url: '',
     icon: Users,
-    accent: 'var(--accent-2)',
   },
   {
     id: 'emis',
@@ -65,7 +62,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'Electronic Management Information System',
     url: '',
     icon: ClipboardList,
-    accent: 'var(--accent-3)',
   },
   {
     id: 'ss',
@@ -73,7 +69,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'Monthly service statistics',
     url: '',
     icon: Activity,
-    accent: 'var(--accent-4)',
   },
   {
     id: 'sam',
@@ -81,7 +76,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'SAM dashboard',
     url: '',
     icon: Package,
-    accent: 'var(--accent-5)',
   },
   {
     id: 'elmis',
@@ -89,7 +83,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'Electronic Logistics Management Information Systems',
     url: '',
     icon: Truck,
-    accent: 'var(--accent-6)',
   },
   {
     id: 'adolescent',
@@ -97,7 +90,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'Adolescent health services',
     url: '',
     icon: HeartPulse,
-    accent: 'var(--accent-7)',
   },
   {
     id: 'pds',
@@ -105,7 +97,6 @@ export const DASHBOARDS: DashboardConfig[] = [
     subtitle: 'PDS dashboard',
     url: '',
     icon: FileText,
-    accent: 'var(--accent-8)',
   },
 ];
 
