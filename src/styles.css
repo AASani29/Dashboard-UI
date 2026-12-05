@@ -1,0 +1,638 @@
+/* ==========================================================================
+   Theme: change colours here.
+   ========================================================================== */
+:root {
+  --brand: #0b6e4f;        /* primary green */
+  --brand-ink: #064e3b;    /* dark green for text on light */
+  --brand-soft: #e6f2ec;   /* pale green fills */
+  --bg: #f2f4f3;           /* page background */
+  --surface: #ffffff;      /* cards */
+  --ink: #15231d;          /* main text */
+  --muted: #5d6c66;        /* secondary text */
+  --line: #e1e6e3;         /* borders */
+  --pen: #e0262f;          /* drawing colour */
+
+  /* tile icon accents */
+  --accent-1: #0b6e4f;
+  --accent-2: #2b5f9e;
+  --accent-3: #0f7a7a;
+  --accent-4: #5a4fb0;
+  --accent-5: #a66a14;
+  --accent-6: #33738f;
+  --accent-7: #b03a5b;
+  --accent-8: #5d6b2f;
+
+  --radius: 1.1rem;
+  --shadow: 0 1px 2px rgba(16, 40, 30, 0.06), 0 4px 14px rgba(16, 40, 30, 0.06);
+  --shadow-lg: 0 2px 4px rgba(16, 40, 30, 0.06), 0 12px 32px rgba(16, 40, 30, 0.1);
+
+  --bar-h: 76px;           /* control bar height (fixed px, not zoomed) */
+  --zoom: 1;               /* set by the Zoom buttons */
+
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Everything inside the page is sized in rem, so it scales with the screen
+   and with the Zoom buttons. The control bar uses px so it never moves. */
+html {
+  font-size: calc(var(--zoom) * clamp(10px, min(1.5vh, 0.84vw), 18px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  /* touch kiosk: no text selection, no double-tap zoom, no callouts */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   App frame
+   ========================================================================== */
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr var(--bar-h);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   Home / launcher
+   ========================================================================== */
+.home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 2.2rem 1.8rem;
+  gap: 1.4rem;
+  overflow: auto;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex: none;
+}
+
+.emblem {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1rem;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+
+.home-title h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.home-title p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.home-header .spacer {
+  flex: 1;
+}
+
+.clock {
+  text-align: right;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.35;
+  margin-right: 0.4rem;
+}
+
+.clock strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* status pill */
+.wall-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.6rem 1.2rem 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 1.05rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wall-pill .tv {
+  color: var(--brand);
+  display: grid;
+}
+
+.wall-pill .dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #1f9d63;
+  box-shadow: 0 0 0 0.22rem color-mix(in srgb, #1f9d63 22%, transparent);
+}
+
+.wall-pill .dot.off {
+  background: #8a948f;
+  box-shadow: 0 0 0 0.22rem rgba(138, 148, 143, 0.2);
+}
+
+.wall-pill .current {
+  display: inline-grid;
+  color: var(--ink);
+  font-weight: 650;
+  overflow: hidden;
+}
+
+.wall-pill .current > span {
+  grid-area: 1 / 1;
+}
+
+/* the 4 × 2 grid always fills the space left, so it never scrolls at 100 % */
+.tile-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(11rem, 1fr));
+  gap: 1.4rem;
+}
+
+.tile-wrap {
+  position: relative;
+  min-height: 0;
+}
+
+.tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  text-align: left;
+  display: block;
+}
+
+/* the white card behind the tile: this is the part that grows into the page */
+.tile-surface {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.tile-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1.6rem 1.4rem;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.tile-icon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  color: var(--accent);
+  margin-bottom: auto;
+  flex: none;
+}
+
+.tile-icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.tile-name {
+  margin-top: 1rem;
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.tile-sub {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.9rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: #eef1ef;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tag.live {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.tag.demo {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.tile-go {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Dashboard pages (opened from a tile)
+   ========================================================================== */
+.page-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.page-surface {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 2.2rem 1.8rem;
+  gap: 1.4rem;
+  overflow: auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex: none;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  min-width: 52px;
+  padding: 0 1.3rem 0 0.9rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+.page-header .tile-icon {
+  width: 3.4rem;
+  height: 3.4rem;
+  margin: 0;
+}
+
+.page-header .tile-icon svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.page-header p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.placeholder {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  min-height: 16rem;
+}
+
+.placeholder-inner {
+  text-align: center;
+  max-width: 38rem;
+  padding: 2rem;
+}
+
+.placeholder-inner .tile-icon {
+  margin: 0 auto 1.4rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 1.4rem;
+}
+
+.placeholder-inner .tile-icon svg {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+.placeholder-inner h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.9rem;
+  font-weight: 650;
+}
+
+.placeholder-inner p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.placeholder-inner code {
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 0.95em;
+  background: #eef1ef;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.35rem;
+}
+
+/* ==========================================================================
+   Control bar (fixed px sizes: it is not affected by zoom)
+   ========================================================================== */
+.control-bar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px rgba(16, 40, 30, 0.05);
+  font-size: 15px;
+}
+
+.cb-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.cb-sep {
+  width: 1px;
+  height: 36px;
+  background: var(--line);
+  margin: 0 6px;
+}
+
+.cb-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.cb-btn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.cb-btn.icon-only {
+  padding: 0;
+}
+
+.cb-btn.active {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.cb-btn.pen.active {
+  background: var(--pen);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--pen) 40%, transparent);
+}
+
+.cb-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cb-zoom {
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+
+.cb-clear {
+  color: var(--pen);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--pen) 35%, transparent);
+}
+
+.cb-press {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Pen layer, blank screen, toast
+   ========================================================================== */
+.pen-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  touch-action: none;
+}
+
+.pen-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pen-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  pointer-events: none;
+  border: 4px solid var(--pen);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.pen-badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 32;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--pen);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(224, 38, 47, 0.3);
+}
+
+.pen-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.blank {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 28px;
+  cursor: pointer;
+}
+
+.blank span {
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 15px;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+
+.toast svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-btn {
+    transition: none;
+  }
+}
