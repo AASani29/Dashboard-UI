@@ -3,6 +3,7 @@ import { ChevronsLeft, LayoutGrid } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { DASHBOARDS, type DashboardId } from '../config/dashboards';
 import { DUR, EASE_OUT } from '../motion';
+import logo from '../assets/dgfp-logo.png';
 
 interface Props {
   active: DashboardId | null;
@@ -17,8 +18,8 @@ export function Sidebar({ active, onWall, collapsed, onToggle, onHome, onOpen }:
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Dashboards">
       <div className="sb-brand">
-        <div className="emblem" aria-hidden>
-          DGFP
+        <div className="emblem">
+          <img src={logo} alt="DGFP logo" />
         </div>
         <div className="sb-brand-text">
           <strong>DGFP</strong>

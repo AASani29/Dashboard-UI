@@ -29,6 +29,7 @@ Copy the `dist` folder to the desk PC and open `index.html` in Chrome (full scre
 - Demo figures (tile numbers and sparklines): `src/data/demo.ts`.
 - Colours (light and dark mode): the variables at the top of `src/styles.css`.
 - Animation timings: `src/motion.ts`.
+- Logo (sidebar and browser-tab icon): `src/assets/dgfp-logo.png`, a 160 px copy of `src/assets/family-planning-department-in-bangladesh-seeklogo.png`.
 
 ## Credits
 
