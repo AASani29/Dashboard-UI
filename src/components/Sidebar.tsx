@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
-import { ChevronsLeft, LayoutGrid } from 'lucide-react';
+import { ChevronsLeft, LayoutDashboard } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { DASHBOARDS, type DashboardId } from '../config/dashboards';
+import { DASHBOARDS, GROUPS, type DashboardId } from '../config/dashboards';
 import { DUR, EASE_OUT } from '../motion';
 import logo from '../assets/dgfp-logo.png';
 
@@ -23,45 +23,39 @@ export function Sidebar({ active, onWall, collapsed, onToggle, onHome, onOpen }:
         </div>
         <div className="sb-brand-text">
           <strong>DGFP</strong>
-          <span>Dashboard launcher</span>
+          <span>Executive dashboard</span>
         </div>
       </div>
 
-      <div className="sb-group">
-        <h3>
-          <span className="sb-heading">Overview</span>
-          <span className="sb-dots" aria-hidden>
-            •••
-          </span>
-        </h3>
-        <div className="sb-list">
-          <Item label="All dashboards" icon={<LayoutGrid />} active={!active} onClick={onHome} />
-        </div>
+      <div className="sb-list">
+        <Item label="Overview" icon={<LayoutDashboard />} active={!active} onClick={onHome} />
       </div>
 
-      <div className="sb-group">
-        <h3>
-          <span className="sb-heading">Dashboards</span>
-          <span className="sb-dots" aria-hidden>
-            •••
-          </span>
-        </h3>
-        <div className="sb-list">
-          {DASHBOARDS.map((d) => {
-            const Icon = d.icon;
-            return (
-              <Item
-                key={d.id}
-                label={d.name}
-                icon={<Icon />}
-                active={active === d.id}
-                onWall={onWall === d.id}
-                onClick={() => onOpen(d.id)}
-              />
-            );
-          })}
+      {GROUPS.map((g) => (
+        <div className="sb-group" key={g.id}>
+          <h3>
+            <span className="sb-heading">{g.label}</span>
+            <span className="sb-dots" aria-hidden>
+              •••
+            </span>
+          </h3>
+          <div className="sb-list">
+            {DASHBOARDS.filter((d) => d.group === g.id).map((d) => {
+              const Icon = d.icon;
+              return (
+                <Item
+                  key={d.id}
+                  label={d.name}
+                  icon={<Icon />}
+                  active={active === d.id}
+                  onWall={onWall === d.id}
+                  onClick={() => onOpen(d.id)}
+                />
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ))}
 
       <div className="sb-foot">
         <button
@@ -99,11 +93,7 @@ function Item({
       title={label}
     >
       {active && (
-        <motion.span
-          layoutId="sb-active"
-          className="sb-active"
-          transition={{ duration: DUR.base, ease: EASE_OUT }}
-        />
+        <motion.span layoutId="sb-active" className="sb-active" transition={{ duration: DUR.base, ease: EASE_OUT }} />
       )}
       {icon}
       <span className="sb-label">{label}</span>

@@ -43,7 +43,9 @@ export function Placeholder({ d }: { d: DashboardConfig }) {
         </div>
         <div>
           <dt>Status</dt>
-          <dd>Not linked yet</dd>
+          <dd>
+            {d.group === 'phase2' ? 'Phase 2 (upcoming)' : d.group === 'confirm' ? 'To be confirmed' : 'Not linked yet'}
+          </dd>
         </div>
         <div>
           <dt>Wall screen</dt>

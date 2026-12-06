@@ -55,8 +55,8 @@ export function Sparkline({ series, previous, className, delay = 0 }: Props) {
         <>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: 'var(--chart-line)', stopOpacity: 0.2 }} />
-              <stop offset="1" style={{ stopColor: 'var(--chart-line)', stopOpacity: 0 }} />
+              <stop offset="0" style={{ stopColor: 'var(--accent)', stopOpacity: 0.2 }} />
+              <stop offset="1" style={{ stopColor: 'var(--accent)', stopOpacity: 0 }} />
             </linearGradient>
           </defs>
           <motion.path
@@ -81,7 +81,7 @@ export function Sparkline({ series, previous, className, delay = 0 }: Props) {
           <motion.path
             d={line}
             fill="none"
-            stroke="var(--chart-line)"
+            stroke="var(--accent)"
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"

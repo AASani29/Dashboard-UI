@@ -107,13 +107,15 @@ export function PageLayer({ d, closing, onClosed, onBack, refreshKey, children }
         <div className="page-title title-row">
           <motion.button className="btn" onClick={onBack} whileTap={{ scale: 0.96 }}>
             <ArrowLeft />
-            All dashboards
+            Overview
           </motion.button>
+          <span className="icon-chip lg" aria-hidden>
+            <d.icon />
+          </span>
           <div className="grow">
             <h1>{d.name}</h1>
             <p>{d.subtitle}</p>
           </div>
-          {d.demo && <span className="tag demo">Demo data</span>}
         </div>
         {children}
       </motion.div>

@@ -6,6 +6,7 @@ import { PenLayer } from './components/PenLayer';
 import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { getDashboard, type DashboardId } from './config/dashboards';
+import type { SceneId } from './data/demo';
 import { DUR } from './motion';
 import { Home } from './pages/Home';
 import { PageLayer } from './pages/PageLayer';
@@ -29,6 +30,9 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [homeKey, setHomeKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [scene, setScene] = useState<SceneId>('morning');
+  /** Video meeting in progress (app name), shown on the wall screen. */
+  const [meeting, setMeeting] = useState<string | null>(null);
   /** Latest active page, readable from delayed tap handlers without going stale. */
   const activeRef = useRef<DashboardId | null>(null);
   activeRef.current = active;
@@ -69,6 +73,7 @@ export default function App() {
   const goHome = () => {
     if (!activeRef.current) return;
     activeRef.current = null;
+    setOnWall(null);
     setPenClear((n) => n + 1);
     setPages((ps) => ps.map((p) => (p.closing ? p : { ...p, closing: true })));
   };
@@ -78,10 +83,16 @@ export default function App() {
   const refresh = () => {
     if (active) setRefreshKey((k) => k + 1);
     else setHomeKey((k) => k + 1);
-    showToast(active ? `${getDashboard(active).name} refreshed` : 'Launcher refreshed');
+    showToast(active ? `${getDashboard(active).name} refreshed` : 'Overview refreshed');
   };
 
-  const wallLabel = blankOn ? 'Blank screen' : onWall ? getDashboard(onWall).name : 'Welcome screen';
+  const wallLabel = blankOn
+    ? 'Blank screen'
+    : meeting
+      ? `Meeting · ${meeting}`
+      : onWall
+        ? getDashboard(onWall).name
+        : 'Overview';
   const d = active ? getDashboard(active) : null;
 
   return (
@@ -100,12 +111,31 @@ export default function App() {
             <Topbar
               pageName={d ? d.name : null}
               wallLabel={wallLabel}
-              wallOff={blankOn || !onWall}
+              wallOff={blankOn}
               dark={dark}
               onToggleDark={() => setDark((v) => !v)}
             />
             <main className="stage">
-              <Home key={homeKey} onOpen={open} />
+              <Home
+                key={homeKey}
+                scene={scene}
+                onScene={(s) => {
+                  setScene(s);
+                  setOnWall(null);
+                }}
+                onOpen={open}
+                onToast={showToast}
+                meeting={meeting}
+                onJoin={(app) => {
+                  setMeeting(app);
+                  setBlankOn(false);
+                  showToast(`Joining on ${app}: the call opens on the wall screen`);
+                }}
+                onEndMeeting={() => {
+                  setMeeting(null);
+                  showToast('Meeting ended');
+                }}
+              />
               {pages.map((p) => {
                 const pd = getDashboard(p.id);
                 return (

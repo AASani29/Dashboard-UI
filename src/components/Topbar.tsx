@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { DUR, EASE_OUT } from '../motion';
 import { WallPill } from './WallPill';
 
 interface Props {
-  /** Current page name for the breadcrumb (null = launcher). */
+  /** Current page name (null = overview). */
   pageName: string | null;
   wallLabel: string;
   wallOff: boolean;
@@ -14,34 +14,35 @@ interface Props {
 }
 
 export function Topbar({ pageName, wallLabel, wallOff, dark, onToggleDark }: Props) {
-  const here = pageName ?? 'All dashboards';
+  const now = useNow();
+  const title = pageName ?? `${greeting(now)}, DG`;
   return (
     <header className="topbar">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <span>DGFP</span>
-        <ChevronRight aria-hidden />
-        <span>Dashboards</span>
-        <ChevronRight aria-hidden />
-        <span className="here">
+      <div className="tb-title">
+        <span className="tb-h1">
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={here}
+            <motion.h1
+              key={title}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: DUR.base, ease: EASE_OUT }}
             >
-              {here}
-            </motion.span>
+              {title}
+            </motion.h1>
           </AnimatePresence>
         </span>
-      </nav>
+        <div className="tb-sub">
+          <span>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          <span className="live-pill">
+            <i aria-hidden /> Live · updated {now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        </div>
+      </div>
 
       <div className="spacer" />
 
       <WallPill label={wallLabel} off={wallOff} />
-      <span className="vsep" />
-      <Clock />
       <button
         className="round-btn"
         onClick={onToggleDark}
@@ -60,27 +61,31 @@ export function Topbar({ pageName, wallLabel, wallOff, dark, onToggleDark }: Pro
           </motion.span>
         </AnimatePresence>
       </button>
-      <span className="vsep" />
       <div className="user">
         <span className="avatar" aria-hidden>
           DG
         </span>
-        <span>Director General</span>
+        <span className="user-text">
+          <strong>Director General</strong>
+          <span>DGFP</span>
+        </span>
       </div>
     </header>
   );
 }
 
-function Clock() {
+function useNow() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 15_000);
     return () => window.clearInterval(t);
   }, []);
-  return (
-    <div className="clock">
-      <strong>{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</strong>
-      {now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
-    </div>
-  );
+  return now;
+}
+
+function greeting(d: Date) {
+  const h = d.getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
 }
